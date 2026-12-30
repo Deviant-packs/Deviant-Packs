@@ -432,7 +432,7 @@ const menu=document.querySelector('.card').parentNode,v=document.createElement('
 v.innerHTML='<h1>Vault</h1><div class="pk" id="vsafety"><p>Packs are stored in this browser. Export a backup to keep them safe.</p></div><button id="vover">Overwrite active pack</button> <button id="vcopy">Save as new copy</button> <button id="vnew">New starter pack</button><div id="vlist"></div>';
 document.body.insertBefore(v,$('msg'));
 const bar=document.createElement('div');bar.id='bar';bar.innerHTML='<span></span><button>Save</button>';$('top').append(bar);const[label,quick]=bar.children;
-const active=()=>V.find(p=>p.id===S.pid),dirty=()=>{const p=active();const norm=x=>({...x,o:{t:{},c:{},pos:[{},{},{}],a:32,st:{},...x.o}});return!p||stable(norm(p.s))!==stable(norm(state()))};
+const active=()=>V.find(p=>p.id===S.pid),dirty=()=>{const p=active();const norm=x=>({...x,o:0});return!p||stable(norm(p.s))!==stable(norm(state()))};
 const banner=()=>{const p=active(),d=dirty();label.textContent='Editing: '+(p?p.name:'Unsaved pack')+(d?' • unsaved changes':' • saved');quick.hidden=!d;$('ovc').style.top=$('top').offsetHeight+'px'};
 function modal(text,choices){return new Promise(res=>{const m=document.createElement('div');m.id='modal';m.setAttribute('role','dialog');const b=document.createElement('div'),p=document.createElement('p');p.textContent=text;b.append(p);
  for(const[t,val]of[...choices,['Cancel',null]]){const n=document.createElement('button');n.textContent=t;n.onclick=()=>{m.remove();res(val)};b.append(n)}m.append(b);document.body.append(m)})}
@@ -441,7 +441,7 @@ const block=on=>{let b=$('vblock');if(!on){b&&b.remove();return}b=document.creat
 async function previews(){const own=Object.keys(S.add),all=names().filter(n=>n!=='blank'),out=[];for(const n of[...new Set([...all.filter(n=>own.includes(n)),...all])].slice(0,6)){const[c,x]=mk();x.putImageData((await framesOf(n,1))[0],0,0);out.push(c.toDataURL('image/jpeg',.8))}return out}
 async function saveOver(){const p=active();if(!p)return saveCopy();p.s=state();p.pre=await previews();if(Store.write(V)){Store.work();say('Saved '+p.name);draw()}}
 async function saveCopy(){const base=active()?.name||'My pack',p={id:uid(),name:base+(active()?' copy':''),s:state(),pre:await previews()};if(Store.write([...V,p])){S.pid=p.id;Store.work();say('Saved as '+p.name);draw()}}
-function open(p){S={...clone(p.s),sw:S.sw,saved:S.saved,pid:p.id};if(Store.work()){try{sessionStorage.tab='vault'}catch(e){}location.reload()}}
+function open(p){S={...clone(p.s),o:S.o,sw:S.sw,saved:S.saved,pid:p.id};if(Store.work()){try{sessionStorage.tab='vault'}catch(e){}location.reload()}}
 async function tryOpen(p){if(dirty()){const c=await modal('You have unsaved changes.',[['Save, then open','save'],['Discard and open','drop']]);if(!c)return;if(c==='save'){const before=V.length;await saveOver();if(dirty()||V.length<before)return}}open(p)}
 async function complete(p){block(true);const real=save;let icons;try{save=async(f,d)=>{icons=d};await $('pack').onclick();save=real;if(!icons)throw 0;
   const src=await JSZip.loadAsync(icons),out=new JSZip;for(const f of Object.values(src.files))if(!f.dir)out.file('stream_deck/'+f.name,await f.async('uint8array'));
@@ -481,7 +481,7 @@ setTimeout(async()=>{const rs=$('rs');if(rs){$('bk').textContent='Export backup'
 #toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;background:#241a12;border:1px solid #4d9bff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}#toast button{margin:0}</style>
 
 <script>
-(()=>{const K=['pack2','vault1','profiles1'],get=k=>{try{return localStorage[k]||''}catch(e){return''}},v=$('vault'),box=document.createElement('div');
+(()=>{const K=['pack2','vault1','profiles1','ovault1'],get=k=>{try{return localStorage[k]||''}catch(e){return''}},v=$('vault'),box=document.createElement('div');
  box.innerHTML='<p id="sync">Changes are saved in this browser only. Download a backup to keep them safe.</p><button id="bk">Download backup</button><label>Restore a backup file<input type="file" id="rs" accept=".json"></label>';v.append(box);
  const note=t=>$('sync').textContent=t;
  $('bk').onclick=()=>save('deviant_packs_backup.json',new Blob([JSON.stringify(Object.fromEntries(K.map(k=>[k,get(k)])))],{type:'application/json'}));
@@ -1451,6 +1451,52 @@ for(const i of sl){i.oninput=()=>{O().lt={...O().lt,[i.dataset.k]:+i.value};over
 box.querySelector('button').onclick=()=>{delete O().lt;sync();overlay();keep()};
 for(const e of[$('ovs'),ovSel])e.addEventListener('change',sync);
 new MutationObserver(sync).observe($('ovbox'),{attributes:true,attributeFilter:['hidden']});sync();
+})();
+</script>
+<style>#top nav{grid-template-columns:repeat(3,1fr)!important}#pp canvas{width:100%;touch-action:none;border:1px solid #7a5434}</style>
+<script>
+/* overlay packs, saved apart from icon packs */
+(()=>{const box=document.createElement('div');box.innerHTML='<h3>Overlay packs</h3><label>Name<input type="text" maxlength="30"></label><button type="button">Save current overlays</button><div></div>';$('vault').append(box);
+const [name]=box.getElementsByTagName('input'),add=box.querySelector('button'),list=box.lastElementChild;
+const read=()=>{try{return JSON.parse(localStorage.ovault1)||[]}catch(e){return[]}};
+const write=l=>{try{localStorage.ovault1=JSON.stringify(l);draw();return true}catch(e){say('Storage is full. Export a backup, then delete a pack.');return false}};
+function draw(){list.textContent='';for(const p of read()){const c=document.createElement('div');c.className='pk';const t=document.createElement('p');t.textContent=p.name;c.append(t);
+ const btn=(label,f)=>{const b=document.createElement('button');b.type='button';b.textContent=label;let armed=0;b.onclick=()=>{if(label!=='Duplicate'&&Date.now()-armed>5000){armed=Date.now();b.textContent='Tap again to '+label.toLowerCase();return}b.textContent=label;f()};c.append(b)};
+ btn('Open',()=>{S.o=JSON.parse(JSON.stringify(p.o));if(persist()){try{localStorage.dirty_pack2='1';sessionStorage.tab='vault'}catch(e){}location.reload()}});
+ btn('Overwrite',()=>{if(write(read().map(q=>q.id===p.id?{...q,o:O()}:q)))say('Saved '+p.name)});
+ btn('Delete',()=>write(read().filter(q=>q.id!==p.id)));list.append(c)}}
+add.onclick=()=>{const n=name.value.trim()||'Overlays '+(read().length+1);if(write([...read(),{id:Date.now().toString(36),name:n,o:O()}])){name.value='';say('Saved '+n)}};draw()})();
+/* profile picture maker */
+(()=>{const nav=document.querySelector('#top nav'),vaultTab=[...nav.children].find(b=>b.textContent==='Vault');
+const sec=document.createElement('div');sec.id='pp';sec.hidden=true;
+sec.innerHTML='<h1>Profile pictures</h1><canvas width="1080" height="1080"></canvas><p>Drag the picture or text to move it. Tap one, then change its size. The circle shows the TikTok and Discord crop.</p><label>Size of selected<input type="range" min="30" max="300" value="100"></label><label>Your picture<input type="file" accept="image/*"></label><label>Name<input type="text" maxlength="20"></label><label>Small text<input type="text" maxlength="30"></label><label>Background<select><option value="pack">Current pack background</option><option value="plain">Plain colour</option></select></label><label>Background colour <input type="color" value="#17110c"></label><label>Text colour <input type="color" value="#ffffff"></label><label>Ring colour <input type="color" value="#3b82f6"></label><button type="button">Download PNG</button><button type="button">Reset positions</button>';
+$('vault').after(sec);
+const cv=sec.querySelector('canvas'),x=cv.getContext('2d'),[size,file,nm,sub,bg,tc,rc]=sec.querySelectorAll('input'),bgs=sec.querySelector('select'),[dl,reset]=sec.querySelectorAll('button');
+const start=()=>({pic:{x:540,y:450,s:100},nm:{x:540,y:790,s:100},sub:{x:540,y:890,s:100}});
+let it=start(),img,sel='pic',hit={},drag;
+try{const d=JSON.parse(localStorage.pfp1);it=d.it;[nm.value,sub.value,bgs.value,bg.value,tc.value,rc.value]=d.v}catch(e){}
+const store=()=>{try{localStorage.pfp1=JSON.stringify({it,v:[nm,sub,bgs,bg,tc,rc].map(n=>n.value)})}catch(e){}};
+function draw(guide=true){hit={};x.fillStyle=bg.value;x.fillRect(0,0,1080,1080);const b=$('bgpv');if(bgs.value==='pack')x.drawImage(b,(b.width-b.height)/2,0,b.height,b.height,0,0,1080,1080);
+ if(img){const p=it.pic,k=520*p.s/100/Math.max(img.width,img.height),w=img.width*k,h=img.height*k;x.drawImage(img,p.x-w/2,p.y-h/2,w,h);hit.pic=[p.x-w/2,p.y-h/2,w,h]}
+ for(const[id,t,z]of[['nm',nm.value,120],['sub',sub.value,60]]){if(!t)continue;const q=it[id],f=z*q.s/100;x.font='700 '+f+"px Oswald,'Arial Narrow',sans-serif";x.textAlign='center';x.textBaseline='middle';x.fillStyle=tc.value;x.shadowColor='#000';x.shadowBlur=14;x.fillText(t,q.x,q.y);x.shadowBlur=0;const w=x.measureText(t).width;hit[id]=[q.x-w/2,q.y-f/2,w,f]}
+ x.strokeStyle=rc.value;x.lineWidth=20;x.beginPath();x.arc(540,540,525,0,7);x.stroke();
+ if(guide&&hit[sel]){x.setLineDash([12,10]);x.lineWidth=3;x.strokeStyle='#fff';x.strokeRect(...hit[sel]);x.setLineDash([])}}
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*1080/r.height]};
+cv.onpointerdown=e=>{const[X,Y]=pt(e),id=['sub','nm','pic'].find(i=>{const h=hit[i];return h&&X>=h[0]&&X<=h[0]+h[2]&&Y>=h[1]&&Y<=h[1]+h[3]});if(!id)return;sel=id;size.value=it[id].s;drag={dx:it[id].x-X,dy:it[id].y-Y};cv.setPointerCapture(e.pointerId);draw()};
+cv.onpointermove=e=>{if(!drag)return;const[X,Y]=pt(e);it[sel].x=X+drag.dx;it[sel].y=Y+drag.dy;draw()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null;store()};
+size.oninput=()=>{it[sel].s=+size.value;draw();store()};
+for(const n of[nm,sub,bgs,bg,tc,rc])n.oninput=n.onchange=()=>{draw();store()};
+file.onchange=async()=>{const f=file.files[0];if(!f)return;try{img=await load(URL.createObjectURL(f));sel='pic';size.value=it.pic.s;draw()}catch(e){say('That picture could not be opened.')}};
+reset.onclick=()=>{it=start();size.value=100;draw();store()};
+dl.onclick=()=>{draw(false);cv.toBlob(b=>{save('profile_picture.png',b);draw()},'image/png')};
+const tab=document.createElement('button');tab.textContent='Profile';nav.append(tab);
+const leave=()=>{sec.hidden=true;tab.removeAttribute('aria-current')};
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==tab)leave()});
+const show=()=>{vaultTab.click();$('vault').hidden=true;vaultTab.removeAttribute('aria-current');sec.hidden=false;tab.setAttribute('aria-current','page');leave.shown=1;draw()};
+tab.onclick=show;
+const menu=$('vault').parentNode.querySelector('.card').parentNode,card=document.createElement('button');card.className='card';card.textContent='Profile pictures';const cs=document.createElement('span');cs.textContent='For TikTok and Discord';card.append(cs);card.onclick=show;menu.append(card);
+menu.querySelectorAll('.card').forEach(b=>{if(b!==card)b.addEventListener('click',leave)});
 })();
 </script>
 <style>
