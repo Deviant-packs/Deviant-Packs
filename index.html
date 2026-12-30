@@ -64,31 +64,6 @@
         margin: 0 0 16px;
       }
 
-      .meta {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 12px;
-        margin-top: 16px;
-      }
-
-      .meta-item {
-        background: rgba(15, 23, 42, 0.45);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 12px;
-        font-size: 0.9rem;
-        overflow-wrap: anywhere;
-      }
-
-      .meta-label {
-        display: block;
-        color: var(--muted);
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin-bottom: 4px;
-      }
-
       .auth-wrap {
         display: grid;
         place-items: center;
@@ -177,39 +152,18 @@
         const user = clerk.user;
 
         if (user) {
-          const email = user.primaryEmailAddress?.emailAddress || "No email on file";
-          const displayName =
-            user.firstName || user.fullName || user.username || email || "there";
-          const verified = user.primaryEmailAddress?.verification?.status === "verified"
-            ? "Verified"
-            : "Unverified / N/A";
-
           app.innerHTML = `
             <div class="header">
-              <h1>Welcome, ${escapeHtml(displayName)}!</h1>
-              <div id="user-button"></div>
+              <h1>Home</h1>
+              <button id="sign-out" class="btn" type="button">Sign out</button>
             </div>
-            <p class="muted">You are signed in to your GitHub Pages app.</p>
-            <div class="meta">
-              <div class="meta-item">
-                <span class="meta-label">Primary Email</span>
-                ${escapeHtml(email)}
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Verification</span>
-                ${escapeHtml(verified)}
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">User ID</span>
-                <code>${escapeHtml(user.id)}</code>
-              </div>
-            </div>
+            <!-- Put your home page content here -->
+            <p class="muted" style="margin: 0;">Welcome to Deviant Packs.</p>
           `;
 
-          const userButtonEl = document.getElementById("user-button");
-          if (userButtonEl) {
-            clerk.mountUserButton(userButtonEl);
-          }
+          document.getElementById("sign-out").addEventListener("click", () => {
+            clerk.signOut({ redirectUrl: pageUrl });
+          });
         } else {
           app.innerHTML = `
             <div class="auth-wrap">
