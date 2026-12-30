@@ -9,17 +9,17 @@ input[type=text],textarea,select{width:100%;padding:8px;background:#04121f;color
 button{font:inherit;padding:8px 14px;margin:0 8px 8px 0;background:#043a66;color:#fff;border:1px solid #0cf;border-radius:8px;cursor:pointer}
 #full{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}#full button{margin:0;padding:6px;background:#000;border-color:#147;font-size:13px;overflow-wrap:anywhere}#full canvas{width:100%;display:block}
 summary{cursor:pointer;padding:8px 0;font-weight:700}
-body{background-color:#0E100F;color:#D8CBB0;font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(circle at 80% 15%,rgba(59,130,246,.08),transparent 45%),radial-gradient(circle at 12% 35%,rgba(90,99,69,.1),transparent 42%),linear-gradient(to right,rgba(44,49,45,.16) 1px,transparent 1px),linear-gradient(to bottom,rgba(44,49,45,.16) 1px,transparent 1px);background-size:100% 100%,100% 100%,40px 40px,40px 40px;background-attachment:fixed;min-height:100vh}
-h1,h3,summary{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em;text-shadow:none!important;color:#D8CBB0}
-button:not([style*=background]){background:#181B19!important}button{color:#D8CBB0;border:1px solid #5A6345!important;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em}
-button:not([style*=background]):active,button:not([style*=background]):hover{border-color:#3B82F6!important;background:#202422!important}
+body{background-color:#17110c;color:#e8d9c0;font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(circle at 80% 15%,rgba(59,130,246,.08),transparent 45%),radial-gradient(circle at 12% 35%,rgba(139,90,43,.22),transparent 42%),linear-gradient(to right,rgba(122,84,52,.2) 1px,transparent 1px),linear-gradient(to bottom,rgba(122,84,52,.2) 1px,transparent 1px);background-size:100% 100%,100% 100%,40px 40px,40px 40px;background-attachment:fixed;min-height:100vh}
+h1,h3,summary{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em;text-shadow:none!important;color:#e8d9c0}
+button:not([style*=background]){background:#241a12!important}button{color:#e8d9c0;border:1px solid #7a5434!important;font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+button:not([style*=background]):active,button:not([style*=background]):hover{border-color:#3B82F6!important;background:#2f2218!important}
 #ok,#pack,#ovdl,#send{background:#3B82F6!important;color:#fff;border-color:#3B82F6!important}
-input[type=text],textarea,select{background:#181B19!important;border-color:#2C312D!important;color:#D8CBB0}
+input[type=text],textarea,select{background:#241a12!important;border-color:#4a3524!important;color:#e8d9c0}
 input[type=range],input[type=checkbox]{accent-color:#3B82F6}
-#full button{background:#181B19!important;border-width:2px!important;box-shadow:inset 0 0 22px rgba(0,0,0,.85);text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace;font-size:11px!important}
-details{border-top:1px solid #2C312D}
-#msg{background:#0E100F!important;color:#9A917E}#msg:empty{display:none}label:has(>#hex),label:has(>#bghex),label:has(>#bfhex),label:has(>#ihex),#ovcol input[type=text],#keepc,#keepbg,#keepf,#sw,#bgsw,#bfsw{display:none!important}
-body>div[style*="fixed"]{background:#181B19!important;border-top-color:#5A6345!important}
+#full button{background:#241a12!important;border-width:2px!important;box-shadow:inset 0 0 22px rgba(0,0,0,.85);text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace;font-size:11px!important}
+details{border-top:1px solid #4a3524}
+#msg{background:#17110c!important;color:#b59f86}#msg:empty{display:none}label:has(>#hex),label:has(>#bghex),label:has(>#bfhex),label:has(>#ihex),#ovcol input[type=text],#keepc,#keepbg,#keepf,#sw,#bgsw,#bfsw{display:none!important}
+body>div[style*="fixed"]{background:#241a12!important;border-top-color:#7a5434!important}
 #pv{display:block;width:216px;margin:0 auto 12px;border:1px solid #147;border-radius:24px}
 #msg{position:sticky;bottom:env(safe-area-inset-bottom,0);background:#000;margin:0;padding:8px 0}
 </style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;600&family=Oswald:wght@600;700&family=JetBrains+Mono&display=swap"></head><body>
@@ -306,7 +306,7 @@ const rgb=(h,s,v)=>[5,3,1].map(n=>{const k=(n+h/60)%6;return 255*(v-v*s*Math.max
 const put=c=>{pv.style.background=c;tgt.value=c;hex.value=c;tgt.dispatchEvent(new Event('input'))};
 const spin=e=>{const r=wheel.getBoundingClientRect(),a=(e.clientX-r.left)/r.width*200-100,b=(e.clientY-r.top)/r.height*200-100;hue=(Math.atan2(b,a)*180/Math.PI+360)%360;sat=Math.min(1,Math.hypot(a,b)/100);put(hx(...rgb(hue,sat,val)))};
 wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);spin(e)};wheel.onpointermove=e=>e.buttons&&spin(e);
-const pv=el('<div role="img" aria-label="Colour preview" style="height:48px;border-radius:8px;border:2px solid #5A6345;margin:8px 0"></div>',pk,br.parentNode);
+const pv=el('<div role="img" aria-label="Colour preview" style="height:48px;border-radius:8px;border:2px solid #7a5434;margin:8px 0"></div>',pk,br.parentNode);
 br.oninput=()=>{val=br.value/100;put(hx(...rgb(hue,sat,val)))};
 const mode=el('<button></button>',pk,wheel),hs=el('<div><label>Colour<span style="display:block;height:12px;border-radius:6px;background:linear-gradient(to right,red,#ff0,#0f0,#0ff,#00f,#f0f,red)"></span><input type="range" max="359"></label><label>Strength<input type="range" max="100"></label></div>',pk,br.parentNode),[hr,sr]=hs.querySelectorAll('input');
 const setMode=()=>{const s=S.pm==='slide';wheel.hidden=s;hs.hidden=!s;mode.textContent=s?'Use wheel':'Use sliders';hr.value=hue;sr.value=sat*100};
@@ -393,13 +393,13 @@ ai.then(sample=>{if(!sample)return;ab.hidden=false;const b=ab.querySelector('but
 go(menu);fill();
 })();
 </script><style>
-#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:-16px -16px 16px;padding:10px 16px;background:#0E100F;border-bottom:1px solid #2C312D}
-#top .brand{display:flex;align-items:center;gap:10px;font:700 20px/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.08em;margin-bottom:8px}#top .brand small{display:block;font-size:13px;letter-spacing:.22em;color:#9A917E}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:-16px -16px 16px;padding:10px 16px;background:#17110c;border-bottom:1px solid #4a3524}
+#top .brand{display:flex;align-items:center;gap:10px;font:700 20px/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.08em;margin-bottom:8px}#top .brand small{display:block;font-size:13px;letter-spacing:.22em;color:#b59f86}
 #top nav{display:grid;grid-template-columns:repeat(4,auto);gap:4px}#top nav button{margin:0;padding:6px 2px;font-size:11px}
-#top nav button[aria-current=page]{border-color:#3B82F6!important;background:#202422!important}
+#top nav button[aria-current=page]{border-color:#3B82F6!important;background:#2f2218!important}
 .eyebrow{font:600 12px 'JetBrains Mono',monospace;color:#3B82F6;text-transform:uppercase;letter-spacing:.12em;margin:0}
-.hero{font-size:40px;line-height:1.05;margin:6px 0}.plate{background:#D8CBB0;border:2px solid #5A6345;border-radius:14px;box-shadow:inset 0 0 22px rgba(0,0,0,.35);display:block;width:100%;max-width:340px;margin:12px auto}
-.card{text-align:left;padding:18px!important;border-width:2px!important;box-shadow:inset 0 0 22px rgba(0,0,0,.85);font-size:20px}.card span{display:block;font:400 13px Inter,sans-serif;text-transform:none;letter-spacing:0;color:#9A917E;margin-top:4px}
+.hero{font-size:40px;line-height:1.05;margin:6px 0}.plate{background:#e8d9c0;border:2px solid #7a5434;border-radius:14px;box-shadow:inset 0 0 22px rgba(0,0,0,.35);display:block;width:100%;max-width:340px;margin:12px auto}
+.card{text-align:left;padding:18px!important;border-width:2px!important;box-shadow:inset 0 0 22px rgba(0,0,0,.85);font-size:20px}.card span{display:block;font:400 13px Inter,sans-serif;text-transform:none;letter-spacing:0;color:#b59f86;margin-top:4px}
 #bgback,#ovback,#home>button:first-child{display:none}
 </style>
 <script>
@@ -418,7 +418,7 @@ go(menu);fill();
 })();
 </script>
 <style>#top nav{grid-template-columns:repeat(5,auto)!important}#top nav button{font-size:10px!important;letter-spacing:0!important}
-.pk{border:2px solid #5A6345;border-radius:12px;background:#181B19;padding:12px;margin:12px 0}.pk .six{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}.pk img{width:100%;border-radius:6px}.pk button{margin:0 6px 6px 0;padding:6px 12px}</style>
+.pk{border:2px solid #7a5434;border-radius:12px;background:#241a12;padding:12px;margin:12px 0}.pk .six{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}.pk img{width:100%;border-radius:6px}.pk button{margin:0 6px 6px 0;padding:6px 12px}</style>
 <script>
 (()=>{/* PackStore: the only code that reads or writes saved packs */
 const SKIP=['sw','saved','pid'],clone=o=>JSON.parse(JSON.stringify(o)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -474,11 +474,11 @@ setTimeout(async()=>{const rs=$('rs');if(rs){$('bk').textContent='Export backup'
   if(Store.write([first,...old])){S.pid=first.id;Store.work()}}
  draw();setInterval(banner,1500);try{if(sessionStorage.tab==='vault'){delete sessionStorage.tab;show()}}catch(e){}},0)})();
 </script>
-<style>#bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font:600 13px Inter,sans-serif;color:#d9a441}#bar button{margin:0;padding:4px 12px}
-#top nav button[aria-current=page]{background:#d9a441!important;color:#14100a!important;border-color:#d9a441!important}
-.pk.on{border-color:#d9a441}
-#modal,#vblock{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}#modal>div{background:#181B19;border:1px solid #5A6345;border-radius:12px;padding:16px;max-width:340px}#modal button{margin:0 6px 6px 0}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;background:#181B19;border:1px solid #d9a441;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}#toast button{margin:0}</style>
+<style>#bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;font:600 13px Inter,sans-serif;color:#4d9bff}#bar button{margin:0;padding:4px 12px}
+#top nav button[aria-current=page]{background:#4d9bff!important;color:#14100a!important;border-color:#4d9bff!important}
+.pk.on{border-color:#4d9bff}
+#modal,#vblock{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}#modal>div{background:#241a12;border:1px solid #7a5434;border-radius:12px;padding:16px;max-width:340px}#modal button{margin:0 6px 6px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;background:#241a12;border:1px solid #4d9bff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}#toast button{margin:0}</style>
 
 <script>
 (()=>{const K=['pack2','vault1','profiles1'],get=k=>{try{return localStorage[k]||''}catch(e){return''}},v=$('vault'),box=document.createElement('div');
@@ -598,11 +598,11 @@ tick();setInterval(tick,300)})();
 <style>
 #ovdl,#oanim,#pack,#bgpng,#bgobs{display:none!important}
 body{padding-bottom:110px}#msg{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0E100F;border-top:1px solid #2C312D}#dock[hidden]{display:none}
-#dock button{flex:1;margin:0;min-height:48px;background:#d9a441!important;color:#14100a!important;border-color:#d9a441!important;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chip{margin:0!important;padding:8px 12px!important;min-height:40px}.chip.sel{background:#d9a441!important;color:#14100a!important;border-color:#d9a441!important}.chip img{display:block;border-radius:4px}
-.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sw-t{margin:0 0 4px}.dot{width:36px;height:36px;border-radius:50%!important;margin:0!important;padding:0!important}.dot.sel{outline:3px solid #d9a441;outline-offset:2px}
-#stage{position:sticky;top:var(--h);z-index:3;background:#0E100F;padding:6px 0}#stage #ovc{position:static!important;display:block}#stage #ovc[hidden]{display:none}.cap{width:100%;margin:0 0 4px!important;padding:4px!important;font-size:11px!important}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#17110c;border-top:1px solid #4a3524}#dock[hidden]{display:none}
+#dock button{flex:1;margin:0;min-height:48px;background:#4d9bff!important;color:#14100a!important;border-color:#4d9bff!important;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chip{margin:0!important;padding:8px 12px!important;min-height:40px}.chip.sel{background:#4d9bff!important;color:#14100a!important;border-color:#4d9bff!important}.chip img{display:block;border-radius:4px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sw-t{margin:0 0 4px}.dot{width:36px;height:36px;border-radius:50%!important;margin:0!important;padding:0!important}.dot.sel{outline:3px solid #4d9bff;outline-offset:2px}
+#stage{position:sticky;top:var(--h);z-index:3;background:#17110c;padding:6px 0}#stage #ovc{position:static!important;display:block}#stage #ovc[hidden]{display:none}.cap{width:100%;margin:0 0 4px!important;padding:4px!important;font-size:11px!important}
 #bgpv{position:sticky;top:var(--h);z-index:3}#editor #pv{position:sticky;top:var(--h);z-index:3}
 #aistop{position:fixed;left:16px;right:16px;bottom:80px;z-index:15}#aistop[hidden]{display:none}
 @media(min-width:900px){body{max-width:1100px}#ovbox:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr;column-gap:24px;align-items:start}#ovbox>*{grid-column:2}#ovbox>h1{grid-column:1/-1}#ovbox>#stage{grid-column:1;grid-row:2/span 40}}
@@ -1462,7 +1462,7 @@ const store=()=>{try{localStorage[KEY]=JSON.stringify(D);localStorage['dirty_'+K
 function use(i){const d=D.list[i].data||{o:{t:{},c:{}},own:{}},o=O();for(const k of FIELDS){if(d.o[k]===undefined)delete o[k];else o[k]=clone(d.o[k])}o.t=o.t||{};o.c=o.c||{};for(const k of OWN){if(d.own[k]===undefined)delete S[k];else S[k]=clone(d.own[k])}
  D.on=i;if(!persist()){say('Storage is full, so the profile was not switched.');return}try{localStorage.dirty_pack2='1'}catch(e){}if(store())location.reload()}
 const box=document.createElement('div');box.className='pk';
-box.innerHTML='<img id="pfp" alt="Profile picture" width="88" height="88" style="width:88px;height:88px;display:block;margin:0 auto 10px;border-radius:50%;border:2px solid #d9a441;object-fit:cover" hidden><label>Profile picture<input type="file" id="pfpin" accept="image/*"></label><label>Profile<select></select></label><label>Profile name<input type="text" maxlength="30"></label><button type="button">New profile</button> <button type="button">Delete profile</button><p>Each profile keeps its own names, handles, logo and colours.</p>';
+box.innerHTML='<img id="pfp" alt="Profile picture" width="88" height="88" style="width:88px;height:88px;display:block;margin:0 auto 10px;border-radius:50%;border:2px solid #4d9bff;object-fit:cover" hidden><label>Profile picture<input type="file" id="pfpin" accept="image/*"></label><label>Profile<select></select></label><label>Profile name<input type="text" maxlength="30"></label><button type="button">New profile</button> <button type="button">Delete profile</button><p>Each profile keeps its own names, handles, logo and colours.</p>';
 const menu=document.querySelector('.card').parentNode;menu.insertBefore(box,menu.querySelector('.card'));
 const sel=box.querySelector('select'),nm=box.querySelector('input[type=text]'),[add,del]=box.querySelectorAll('button');
 const draw=()=>{sel.textContent='';D.list.forEach((p,i)=>sel.add(new Option(p.name,i)));sel.value=D.on;nm.value=D.list[D.on].name};
@@ -1473,6 +1473,30 @@ let armed=0;del.onclick=()=>{if(D.list.length<2)return say('You need at least on
 const mini=document.createElement('img');mini.alt='';mini.style.cssText='width:36px;height:36px;border-radius:50%;object-fit:cover;margin-left:auto';document.querySelector('#top .brand').append(mini);
 const face=()=>{const u=D.list[D.on].pic;for(const i of[$('pfp'),mini]){i.hidden=!u;i.style.display=u?"block":"none";if(u)i.src=u}};
 $('pfpin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=async()=>{try{const i=await load(r.result),c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=192;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,192,192);D.list[D.on].pic=c.toDataURL('image/jpeg',.82);if(store())face()}catch(x){say('That picture could not be opened.')}};r.readAsDataURL(f);e.target.value=''};
-draw();face();setInterval(()=>{const was=JSON.stringify(D.list[D.on].data);capture();if(JSON.stringify(D.list[D.on].data)!==was)store()},2000)})();
+draw();face();
+const fresh=(()=>{try{return!localStorage[KEY]&&!Object.keys((S.o&&S.o.t)||{}).length&&!Object.keys(S.add).length}catch(e){return false}})();
+function designer(done){const d=document.createElement('div');d.id='pdes';d.setAttribute('role','dialog');d.style.cssText='position:fixed;inset:0;z-index:22;overflow:auto;background:#17110c;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 24px';
+ d.innerHTML='<div style="max-width:480px;margin:auto"><h1>Make a picture</h1><canvas width="1024" height="1024" style="display:block;width:180px;margin:0 auto 12px;border-radius:50%"></canvas><label>Symbol<select></select></label><label>Initials or short text<input type="text" maxlength="6"></label><label>Symbol colour <input type="color" value="#4d9bff"></label><label>Background colour <input type="color" value="#2f2218"></label><label>Size<input type="range" min="40" max="130" value="100"></label><button type="button">Use this picture</button> <button type="button" id="dlpic">Download logo (PNG)</button> <button type="button">Cancel</button></div>';
+ document.body.append(d);const pk=[...document.querySelectorAll('body>div')].find(n=>n.textContent.includes('Save favourite'));if(pk)pk.style.zIndex=30;
+ const cv=d.querySelector('canvas'),x=cv.getContext('2d'),sel=d.querySelector('select'),[txt,col,bg,size]=d.querySelectorAll('input'),[ok,dl,no]=d.querySelectorAll('button');
+ const all=[sel,txt,col,bg,size],keepIt=()=>{try{localStorage.designer1=JSON.stringify(all.map(n=>n.value))}catch(e){}};
+ for(const n in SHAPES)sel.add(new Option(n,n));sel.value='Star';
+ const draw=()=>{x.setTransform(16/3,0,0,16/3,0,0);x.fillStyle=bg.value;x.fillRect(0,0,192,192);const t=txt.value.trim(),only=sel.value==='Text only',s=size.value/100;x.strokeStyle=x.fillStyle=col.value;
+  if(!only&&SHAPES[sel.value]){x.save();x.translate(96,t?80:96);x.scale(1.15*s,1.15*s);x.translate(-50,-50);const p=new Path2D(SHAPES[sel.value]);x.globalAlpha=.3;x.fill(p);x.globalAlpha=1;x.lineWidth=6;x.lineJoin='round';x.stroke(p);x.restore()}
+  if(t){x.font='800 '+Math.round(only?64*s:30)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col.value;x.fillText(t,96,only?96:155,170)}};
+ for(const n of all)n.oninput=n.onchange=draw;try{JSON.parse(localStorage.designer1).forEach((v,i)=>all[i].value=v)}catch(e){}draw();
+ dl.onclick=()=>{keepIt();cv.toBlob(b=>save((txt.value.trim().replace(/[^a-z0-9]+/gi,'_')||'profile')+'_logo.png',b),'image/png')};
+ ok.onclick=()=>{keepIt();const s=document.createElement('canvas');s.width=s.height=192;s.getContext('2d').drawImage(cv,0,0,192,192);done(s.toDataURL('image/jpeg',.9));d.remove()};no.onclick=()=>d.remove()}
+function createPage(first){const page=document.createElement('div');page.id='newprof';page.setAttribute('role','dialog');page.style.cssText='position:fixed;inset:0;z-index:19;overflow:auto;background:#17110c;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 24px';
+ page.innerHTML='<div style="max-width:480px;margin:auto"><h1>Create a profile</h1><img alt="" width="96" height="96" style="display:none;margin:0 auto 10px;border-radius:50%;object-fit:cover;border:2px solid #4d9bff"><label>Profile picture (optional)<input type="file" accept="image/*"></label>'+[['name','Profile name'],['team','Team name'],['player','Player name'],['tw','Twitch handle'],['tk','TikTok handle']].map(([k,t])=>'<label>'+t+'<input type="text" data-k="'+k+'" maxlength="30"></label>').join('')+'<p role="alert" style="color:#4d9bff"></p><button type="button" id="mkp">Create profile</button> <button type="button">'+(first?'Skip for now':'Cancel')+'</button></div>';
+ document.body.append(page);const img=page.querySelector('img'),file=page.querySelector('input[type=file]'),warn=page.querySelector('p'),ok=page.querySelector('#mkp'),no=ok.nextElementSibling;let pic;
+ file.onchange=()=>{const f=file.files[0];if(!f)return;const r=new FileReader;r.onload=async()=>{try{const i=await load(r.result),c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=192;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,192,192);pic=img.src=c.toDataURL('image/jpeg',.82);img.style.display='block';warn.textContent=''}catch(x){warn.textContent='That picture could not be opened.'}};r.readAsDataURL(f)};
+ const mk2=document.createElement('button');mk2.type='button';mk2.textContent='Make a picture';mk2.onclick=()=>designer(u=>{pic=img.src=u;img.style.display='block'});file.closest('label').after(mk2);
+ no.onclick=()=>{page.remove();if(first){capture();store()}};
+ ok.onclick=()=>{const v=Object.fromEntries([...page.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]));if(!v.name){warn.textContent='Enter a profile name.';return}const{name,...t}=v,p={name,pic,data:{o:{t,c:{}},own:{}}};
+  if(first){D.list[0]=p;use(0)}else{capture();D.list.push(p);use(D.list.length-1)}}}
+const mk1=document.createElement('button');mk1.type='button';mk1.textContent='Make a picture';mk1.onclick=()=>designer(u=>{D.list[D.on].pic=u;if(store())face()});$('pfpin').closest('label').after(mk1);
+add.textContent='Create profile';add.onclick=()=>createPage(false);if(fresh)createPage(true);
+setInterval(()=>{if($('newprof'))return;const was=JSON.stringify(D.list[D.on].data);capture();if(JSON.stringify(D.list[D.on].data)!==was)store()},2000)})();
 </script>
 </body></html>
