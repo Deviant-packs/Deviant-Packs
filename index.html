@@ -140,6 +140,8 @@
 
     <script>
       const app = document.getElementById("app");
+      // This page's own address, including the /Deviant-Packs/ folder
+      const pageUrl = window.location.origin + window.location.pathname;
       const clerkScript = document.getElementById("clerk-script");
 
       function escapeHtml(value = "") {
@@ -220,7 +222,10 @@
 
           const signInEl = document.getElementById("sign-in");
           if (signInEl) {
-            clerk.mountSignIn(signInEl);
+            clerk.mountSignIn(signInEl, {
+              forceRedirectUrl: pageUrl,
+              signUpForceRedirectUrl: pageUrl,
+            });
           }
         }
       }
@@ -240,6 +245,7 @@
           const clerk = await waitForClerk();
           await clerk.load({
             ui: { ClerkUI: window.__internal_ClerkUICtor },
+            afterSignOutUrl: pageUrl,
           });
           render(clerk);
           clerk.addListener(() => render(clerk));
