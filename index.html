@@ -73,7 +73,7 @@ function layer(){
  else if(v.endsWith(' flag'))drawFlag(x,v);
  else if(SHAPES[v]){x.scale(.72,.72);x.translate(-50,-50);const p=new Path2D(SHAPES[v]);x.fillStyle='#012a80';x.fill(p);x.lineJoin='round';x.shadowColor='#08f';x.shadowBlur=14;x.strokeStyle='#1cf';x.lineWidth=6;x.stroke(p);x.stroke(p);x.shadowBlur=0;x.strokeStyle='#bff';x.lineWidth=1.5;x.stroke(p)}
  x.restore();
- if(t){x.font=`800 ${+$('tsize').value}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#08f';x.shadowBlur=9;x.fillStyle='#dff';const ls=t.split('\n'),z=+$('tsize').value,y=+$('ty').value;ls.forEach((l,i)=>{const at=y+(i-(ls.length-1)/2)*z*1.1;x.fillText(l,72,at,136);x.fillText(l,72,at,136)})}
+ if(t){const lf=$('lfont')?.value,lx=$('lfx')?.value;x.font=`800 ${+$('tsize').value}px ${lf?"'"+lf+"',":''}system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#08f';x.shadowBlur=9;x.fillStyle='#dff';const ls=t.split('\n'),z=+$('tsize').value,y=+$('ty').value;ls.forEach((l,i)=>{const at=y+(i-(ls.length-1)/2)*z*1.1;if(lx==='bubble'){x.shadowBlur=0;x.lineJoin='round';x.strokeStyle='#dff';x.lineWidth=z*.34;x.strokeText(l,72,at,136);x.strokeStyle='#000';x.lineWidth=z*.18;x.strokeText(l,72,at,136);x.fillText(l,72,at,136)}else if(lx==='spray')FX(x,l,72,at,z,lx);else{x.fillText(l,72,at,136);x.fillText(l,72,at,136)}})}
  const d=x.getImageData(0,0,144,144).data;if(!own&&v.endsWith(' flag'))d.set([1,2,3,255],0);return d;
 }
 function gif(fs){
@@ -1475,9 +1475,12 @@ add.onclick=()=>{const n=name.value.trim()||'Overlays '+(read().length+1);if(wri
 <style>.lay{width:100%;touch-action:none;border:1px solid #7a5434}body:has(#vault:not([hidden])){max-width:1200px}#cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}#cols img{width:100%}#top select{width:auto;margin-left:8px}</style>
 <script>
 const FONTS=['Oswald','Barlow Condensed','Inter','Bangers','Black Ops One','Permanent Marker','Pacifico'];
-function FX(c,t,x,y,z,fx){if(fx==='bubble'){c.save();c.lineJoin=c.lineCap='round';const f=c.fillStyle;c.strokeStyle='#111';c.lineWidth=z*.24;c.strokeText(t,x,y);c.strokeStyle='#fff';c.lineWidth=z*.13;c.strokeText(t,x,y);c.fillText(t,x,y);c.globalAlpha*=.55;c.fillStyle='#fff';c.fillText(t,x-z*.02,y-z*.035);c.globalAlpha/=.55;c.fillStyle=f;c.fillText(t,x+z*.008,y+z*.008);c.restore()}
- else if(fx==='spray'){c.save();c.shadowColor=c.fillStyle;c.shadowBlur=z*.25;c.globalAlpha*=.85;c.fillText(t,x,y);c.shadowBlur=0;const w=c.measureText(t).width,l=c.textAlign==='center'?x-w/2:x;let n=7;const r=()=>(n=(n*16807)%2147483647)/2147483647;for(let i=0;i<w*z/90;i++){c.globalAlpha=r()*.6;c.beginPath();c.arc(l+r()*w+(r()-.5)*z*.3,y+(r()-.5)*z*1.15,r()*z*.018+.5,0,7);c.fill()}c.restore()}
- else c.fillText(t,x,y)}
+function FX(c,t,x,y,z,fx){if(!fx)return c.fillText(t,x,y);c.save();c.lineJoin=c.lineCap='round';const f=String(c.fillStyle),light=/^#[c-f].[c-f].[c-f]./i.test(f);
+ if(fx==='bubble'){c.strokeStyle='#0b0b0b';c.lineWidth=z*.3;c.strokeText(t,x,y);c.strokeStyle=light?'#2f86ff':'#fff';c.lineWidth=z*.18;c.strokeText(t,x,y);c.strokeStyle='#0b0b0b';c.lineWidth=z*.05;c.strokeText(t,x,y);c.fillText(t,x,y)}
+ else{c.shadowColor=f;c.shadowBlur=z*.35;c.globalAlpha*=.8;c.fillText(t,x,y);c.shadowBlur=0;const w=c.measureText(t).width,l=c.textAlign==='center'?x-w/2:x,base=c.globalAlpha;let n=w*31%2147483646+1|0;const r=()=>(n=(n*16807)%2147483647)/2147483647;
+  for(let i=0;i<w*z/28;i++){c.globalAlpha=base*r()*.8;c.beginPath();c.arc(l+r()*w+(r()-.5)*z*.45,y+(r()-.5)*z*1.3,r()*z*.025+.5,0,7);c.fill()}
+  c.globalAlpha=base;for(let i=0;i<w/z*2;i++)c.fillRect(l+r()*w,y+z*.2,Math.max(1,z*.035),z*(.2+r()*.45))}
+ c.restore()}
 (()=>{
 const el=h=>{const d=document.createElement('div');d.innerHTML=h;return d},opts=a=>a.map(v=>'<option>'+v+'</option>').join('');
 const read=()=>{try{return JSON.parse(localStorage.designs1)||[]}catch(e){return[]}};
@@ -1540,6 +1543,12 @@ const tg=el('<label><input type="checkbox"> Show countdown timer</label><label>T
 const [cT,cL,cX]=tg.querySelectorAll('input'),len=tg.querySelector('select');for(const m of[1,2,3,5,10,15,20,30])len.add(new Option(m+' minutes',m));
 const tgSync=()=>{cT.checked=!O().noTimer;cL.checked=!O().noLogo;cX.checked=!O().noText;len.value=parseInt(T_('mins'))||5};tgSync();
 for(const[c,k]of[[cT,'noTimer'],[cL,'noLogo'],[cX,'noText']])c.onchange=()=>{O()[k]=!c.checked;keep();overlay()};len.onchange=()=>{O().t.mins=len.value;keep();overlay()};
+/* icon label styles */
+const il=el('<label>Label font<select id="lfont"><option value="">Default</option>'+opts(FONTS)+'</select></label><label>Label style<select id="lfx"><option value="">Normal</option><option value="bubble">Bubble</option><option value="spray">Spray paint</option></select></label>');$('txt').closest('label').after(il);
+const redo=()=>$('txt').dispatchEvent(new Event('input',{bubbles:true}));$('lfont').onchange=()=>document.fonts.load("20px '"+$('lfont').value+"'").finally(redo);$('lfx').onchange=redo;
+/* flags as overlay logo */
+const fl=el('<label>Flag or standard logo<select><option value="">Choose a logo</option><option>UK flag</option><option>EU flag</option><option value="std">Standard logo</option></select></label>');($('logoup').closest('label')||$('logoup')).before(fl);
+fl.querySelector('select').onchange=async e=>{const v=e.target.value;if(!v)return;if(v==='std')delete O().logo;else{const c=document.createElement('canvas');c.width=500;c.height=v==='UK flag'?250:334;const g=c.getContext('2d');g.translate(250,c.height/2);g.scale(5,5);drawFlag(g,v);O().logo=c.toDataURL()}O().lm='img';O().noLogo=false;keep();await art();overlay();e.target.value=''};
 /* vault columns */
 const cols=el('');cols.id='cols';const col=t=>{const d=el('<h3>'+t+'</h3>');cols.append(d);return d};
 const ic=col('Icon packs');ic.append($('vover'),$('vcopy'),$('vnew'),$('vlist'));
