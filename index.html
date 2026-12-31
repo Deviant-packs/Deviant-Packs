@@ -50,7 +50,7 @@ const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=
 
 let BG,SY,ORIG,KEEP,own=null,cur=null,frames=[],cells=[],S={add:{},gone:[]},t=0;
 const mk=()=>{const c=document.createElement('canvas');c.width=c.height=144;return[c,c.getContext('2d',{willReadFrequently:true})]};
-const SHAPES={'Star':'M50 5L62 37H96L69 58L79 92L50 72L21 92L31 58L4 37H38Z','Heart':'M50 88C10 60 2 42 8 27C16 8 40 9 50 28C60 9 84 8 92 27C98 42 90 60 50 88Z','Lightning':'M58 4L18 56H45L38 96L84 40H55Z','Camera':'M8 28H30L38 16H62L70 28H92V84H8ZM50 40a15 15 0 1 0 .1 0','Bell':'M50 8C30 10 26 30 26 52L14 72H86L74 52C74 30 70 10 50 8ZM40 80Q50 94 60 80','Lock':'M22 44H78V90H22ZM33 44V30C33 6 67 6 67 30V44','Moon':'M62 8C20 10 4 55 28 80C48 100 80 92 92 68C55 80 36 40 62 8Z','Text only':''};
+const SHAPES={'Star':'M50 5L62 37H96L69 58L79 92L50 72L21 92L31 58L4 37H38Z','Heart':'M50 88C10 60 2 42 8 27C16 8 40 9 50 28C60 9 84 8 92 27C98 42 90 60 50 88Z','Lightning':'M58 4L18 56H45L38 96L84 40H55Z','Camera':'M8 28H30L38 16H62L70 28H92V84H8ZM50 40a15 15 0 1 0 .1 0','Bell':'M50 8C30 10 26 30 26 52L14 72H86L74 52C74 30 70 10 50 8ZM40 80Q50 94 60 80','Lock':'M22 44H78V90H22ZM33 44V30C33 6 67 6 67 30V44','Moon':'M62 8C20 10 4 55 28 80C48 100 80 92 92 68C55 80 36 40 62 8Z','Text only':'','UK flag':'','EU flag':''};
 function smooth(out,img,dx,dy,w,h){const N=576,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return[c,c.getContext('2d',{willReadFrequently:true})]},[a,g]=make(),[b,bx]=make();
  g.imageSmoothingQuality='high';g.drawImage(img,dx*4,dy*4,w*4,h*4);const s=g.getImageData(0,0,N,N).data,o=g.createImageData(N,N),V=new Float32Array(N*N*4);
  for(let n=0;n<N*N;n++){const al=s[n*4+3]/255;for(let c=0;c<3;c++)V[n*4+c]=s[n*4+c]*al;V[n*4+3]=s[n*4+3]}
@@ -58,6 +58,10 @@ function smooth(out,img,dx,dy,w,h){const N=576,make=()=>{const c=document.create
   if(m>(80-.65*$('detail').value)**2){o.data[n]=22;o.data[n+1]=168;o.data[n+2]=200;o.data[n+3]=255}}
  g.putImageData(o,0,0);for(let k=0;k<16;k++)bx.drawImage(a,(4-.03*$('detail').value)*Math.cos(k*Math.PI/8),(4-.03*$('detail').value)*Math.sin(k*Math.PI/8));bx.drawImage(a,0,0);
  out.imageSmoothingQuality='high';out.drawImage(b,0,0,144,144)}
+function drawFlag(x,n){x.save();x.shadowBlur=0;
+ if(n==='UK flag'){x.scale(100/60,100/60);x.translate(-30,-15);x.beginPath();x.rect(0,0,60,30);x.clip();x.fillStyle='#012169';x.fillRect(0,0,60,30);const d=new Path2D('M0,0L60,30M60,0L0,30');x.strokeStyle='#fff';x.lineWidth=6;x.stroke(d);x.save();x.clip(new Path2D('M30,15h30v15zv15h-30zh-30v-15zv-15h30z'));x.strokeStyle='#c8102e';x.lineWidth=4;x.stroke(d);x.restore();const c=new Path2D('M30,0v30M0,15h60');x.strokeStyle='#fff';x.lineWidth=10;x.stroke(c);x.strokeStyle='#c8102e';x.lineWidth=6;x.stroke(c)}
+ else{x.fillStyle='#003399';x.fillRect(-50,-33.3,100,66.7);x.fillStyle='#ffcc00';for(let i=0;i<12;i++){const a=i*Math.PI/6,X=Math.sin(a)*22.2,Y=-Math.cos(a)*22.2;x.beginPath();for(let k=0;k<10;k++){const r=k%2?1.45:3.8,t=k*Math.PI/5;x.lineTo(X+Math.sin(t)*r,Y-Math.cos(t)*r)}x.fill()}}
+ x.restore()}
 function layer(){
  const[c,x]=mk(),v=$('sym').value,s=$('size').value/100,t=$('txt').value.trim();
  x.fillStyle='#000';x.fillRect(0,0,144,144);
@@ -66,10 +70,11 @@ function layer(){
  if(own){const k=76/Math.max(own.width,own.height),w=own.width*k,h=own.height*k;const[m,mx]=mk();if($('style').value==='line')smooth(mx,own,72-w/2,72-h/2,w,h);else{mx.drawImage(own,72-w/2,72-h/2,w,h);mx.globalCompositeOperation='source-in';mx.fillStyle='#16a8c8';mx.fillRect(0,0,144,144)}x.shadowColor='#08f';x.shadowBlur=8;x.drawImage(m,-72,-72)}
  else if(v==='keep')x.drawImage(KEEP,-72,-72);
  else if(v.startsWith('pack:'))x.drawImage(SY,144*v.slice(5),0,144,144,-72,-72,144,144);
+ else if(v.endsWith(' flag'))drawFlag(x,v);
  else if(SHAPES[v]){x.scale(.72,.72);x.translate(-50,-50);const p=new Path2D(SHAPES[v]);x.fillStyle='#012a80';x.fill(p);x.lineJoin='round';x.shadowColor='#08f';x.shadowBlur=14;x.strokeStyle='#1cf';x.lineWidth=6;x.stroke(p);x.stroke(p);x.shadowBlur=0;x.strokeStyle='#bff';x.lineWidth=1.5;x.stroke(p)}
  x.restore();
  if(t){x.font=`800 ${+$('tsize').value}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.shadowColor='#08f';x.shadowBlur=9;x.fillStyle='#dff';const ls=t.split('\n'),z=+$('tsize').value,y=+$('ty').value;ls.forEach((l,i)=>{const at=y+(i-(ls.length-1)/2)*z*1.1;x.fillText(l,72,at,136);x.fillText(l,72,at,136)})}
- return x.getImageData(0,0,144,144).data;
+ const d=x.getImageData(0,0,144,144).data;if(!own&&v.endsWith(' flag'))d.set([1,2,3,255],0);return d;
 }
 function gif(fs){
  const count=new Map,key=(p,i)=>(p[i]>>3)<<10|(p[i+1]>>3)<<5|p[i+2]>>3;
@@ -120,11 +125,11 @@ function pinch(){const[c,x]=mk();c.width=4320;const d=x.createImageData(4320,144
  x.putImageData(d,0,0);return c}
 function original(n){const i=NAMES.indexOf(n),out=[];for(let f=0;f<30;f++){const[,x]=mk();x.drawImage(BG,-144*f,0);x.globalCompositeOperation='screen';x.drawImage(SY,-144*i,0);out.push(x.getImageData(0,0,144,144))}return out}
 let glow=0;
-function compose(L,col,from=0,to=30,flat){const C=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),out=[];
+function compose(L,col,from=0,to=30,flat,full=L[0]===1&&L[1]===2&&L[2]===3){const C=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),out=[];
  const H=new Uint8Array(20736);for(let n=0;n<20736;n++){const o=n*4;if(L[o]>L[o+2]?L[o]>200:L[o+1]>135)for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const m=n+y*144+x;if(x*x+y*y<=36&&m>=0&&m<20736)H[m]=1}}
  const LC=[1,3,5].map(i=>parseInt($('bgc').value.slice(i,i+2),16)),FC=[1,3,5].map(i=>parseInt($('bgf').value.slice(i,i+2),16));
   for(let f=from;f<to;f++){const[,x]=mk();x.drawImage(BG,-144*f,0);const d=x.getImageData(0,0,144,144),p=d.data;
-  for(let i=0;i<p.length;i+=4){const dim=(flat?0:H[i>>2]?.08:.55)*Math.max(p[i],p[i+1],p[i+2])/255;if(S.pic&&!flat){if(H[i>>2])for(let k=0;k<3;k++)p[i+k]*=.25}else for(let k=0;k<3;k++)p[i+k]=FC[k]+(LC[k]-FC[k])*dim;const m=Math.max(L[i],L[i+1],L[i+2])/255,red=L[i]>L[i+2],e=Math.max(0,Math.min(1,red?(L[i]-170)/70:(L[i+1]-110)/55)),v=Math.max(e*.8,m*glow);if(v<.02)continue;const w=Math.max(0,v-.65)*2.4;
+  for(let i=0;i<p.length;i+=4){const dim=(flat?0:H[i>>2]?.08:.55)*Math.max(p[i],p[i+1],p[i+2])/255;if(S.pic&&!flat){if(H[i>>2])for(let k=0;k<3;k++)p[i+k]*=.25}else for(let k=0;k<3;k++)p[i+k]=FC[k]+(LC[k]-FC[k])*dim;const m=Math.max(L[i],L[i+1],L[i+2])/255,red=L[i]>L[i+2],e=Math.max(0,Math.min(1,red?(L[i]-170)/70:(L[i+1]-110)/55)),v=Math.max(e*.8,m*glow);if(full){if(m>.02&&i)for(let k=0;k<3;k++)p[i+k]=L[i+k];continue}if(v<.02)continue;const w=Math.max(0,v-.65)*2.4;
    for(let k=0;k<3;k++){const n=Math.min(255,C[k]*v*1.25+255*w*v);p[i+k]=255-(255-p[i+k])*(255-n)/255}}
   if($('pix').checked)pixelate(p);out.push(d)}return out}
 function pixelate(p){for(let y=0;y<144;y+=3)for(let x=0;x<144;x+=3){let best=0,sum=-1;for(let j=0;j<3;j++)for(let i=0;i<3;i++){const o=((y+j)*144+x+i)*4,s=p[o]+p[o+1]+p[o+2];if(s>sum){sum=s;best=o}}const c=p.slice(best,best+3);for(let j=0;j<3;j++)for(let i=0;i<3;i++)p.set(c,((y+j)*144+x+i)*4)}}
@@ -234,10 +239,10 @@ function presetBg(x,n){const A=C_('acc'),g=x.createLinearGradient(0,0,0,1080);g.
  if(n===2){poly([[0,0],[760,0],[520,190],[0,330]]);poly([[1920,1080],[1160,1080],[1400,890],[1920,750]]);for(let i=0;i<150;i++){const top=i<75,a=R(i)*900,b=R(i+200)*330,w=40+R(i+400)*260,h=2+R(i+600)*12,X=top?a:1920-a,Y=top?b*(1-a/1100):1080-b*(1-a/1100),d=top?1:-1;poly([[X,Y],[X+w*d,Y-w*.25*d],[X+w*d,Y-w*.25*d+h],[X,Y+h]])}}
  if(n===3){x.fillRect(0,0,620,16);x.fillRect(1300,1064,620,16);poly([[0,0],[420,0],[370,46],[0,46]]);poly([[1920,1080],[1500,1080],[1550,1034],[1920,1034]]);x.strokeStyle=A;x.lineWidth=8;for(const[a,b,c,d]of[[34,130,1,1],[1886,130,-1,1],[34,950,1,-1],[1886,950,-1,-1]]){x.beginPath();x.moveTo(a+180*c,b);x.lineTo(a,b);x.lineTo(a,b+120*d);x.stroke()}x.globalAlpha=.07;for(let y=0;y<1080;y+=8)x.fillRect(0,y,1920,2);x.globalAlpha=1}
  if(n===4){for(let i=0;i<5;i++){x.globalAlpha=1-i*.19;const o=i*110;poly([[o,0],[o+60,0],[0,(o+60)*.8],[0,o*.8]]);poly([[1920-o,1080],[1860-o,1080],[1920,1080-(o+60)*.8],[1920,1080-o*.8]])}x.globalAlpha=1}}
-function anim(L,col,from,to,flat,a){if(!a||a==='none')return compose(L,col,from,to,flat);const[s,sx]=mk(),[,x]=mk(),out=[];sx.putImageData(new ImageData(new Uint8ClampedArray(L),144,144),0,0);
+function anim(L,col,from,to,flat,a){const full=L[0]===1&&L[1]===2&&L[2]===3;if(!a||a==='none')return compose(L,col,from,to,flat);const[s,sx]=mk(),[,x]=mk(),out=[];sx.putImageData(new ImageData(new Uint8ClampedArray(L),144,144),0,0);
  for(let f=from;f<to;f++){const t=f/30,w=Math.sin(t*6.2832);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,144,144);x.translate(72,72);
   if(a==='pulse')x.scale(1+.1*w,1+.1*w);if(a==='bounce')x.translate(0,-10*Math.abs(Math.sin(t*6.2832)));if(a==='spin')x.rotate(t*6.2832);if(a==='shake')x.translate(5*Math.sin(t*18.85),0);if(a==='flash')x.globalAlpha=.55+.45*Math.cos(t*12.566);
-  if(a==='glitch'&&f%10>6){for(let y=0;y<144;y+=12){const o=((y*7+f*13)%29)-14;x.drawImage(s,0,y,144,12,-72+o,y-72,144,12)}}else x.drawImage(s,-72,-72);if(a==='trail'){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.strokeStyle='#bff';x.lineWidth=5;x.setLineDash([130,398]);x.lineDashOffset=-t*528;x.strokeRect(6,6,132,132);x.setLineDash([])}out.push(compose(x.getImageData(0,0,144,144).data,col,f,f+1,flat)[0])}return out}
+  if(a==='glitch'&&f%10>6){for(let y=0;y<144;y+=12){const o=((y*7+f*13)%29)-14;x.drawImage(s,0,y,144,12,-72+o,y-72,144,12)}}else x.drawImage(s,-72,-72);if(a==='trail'){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.strokeStyle='#bff';x.lineWidth=5;x.setLineDash([130,398]);x.lineDashOffset=-t*528;x.strokeRect(6,6,132,132);x.setLineDash([])}out.push(compose(x.getImageData(0,0,144,144).data,col,f,f+1,flat,full)[0])}return out}
 function moveBG(){const a=S.banim;if(!a||a==='none'||!BG)return;const src=BG,c=document.createElement('canvas'),x=c.getContext('2d');c.width=4320;c.height=144;
  for(let f=0;f<30;f++){const t=f/30;x.save();x.beginPath();x.rect(f*144,0,144,144);x.clip();x.translate(f*144,0);const d=(ox,oy,z=1)=>x.drawImage(src,f*144,0,144,144,ox+72-72*z,oy+72-72*z,144*z,144*z);
   if(a==='left'){d(-144*t,0);d(144-144*t,0)}else if(a==='up'){d(0,-144*t);d(0,144-144*t)}else if(a==='zoom')d(0,0,1+.2*Math.sin(t*3.1416));else{d(0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.8*Math.sin(t*3.1416)**2;d(0,0)}x.restore()}BG=c}
@@ -1480,8 +1485,8 @@ const write=l=>{try{localStorage.designs1=JSON.stringify(l);return true}catch(e)
 /* download size, applied to large PNG downloads */
 const res=el('<label>Download size <select><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select></label>');$('top').append(res);const size=()=>+res.querySelector('select').value;
 const plainSave=save;save=async(f,d)=>{try{if(d&&d.type==='image/png'){const i=await createImageBitmap(d),m=Math.min(i.width,i.height);if(m>=720&&m!==size()){const c=document.createElement('canvas'),k=size()/m;c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);d=await new Promise(r=>c.toBlob(r))}}}catch(e){}return plainSave(f,d)};
-const SHAPES2={Rectangle:4,Circle:0,Triangle:3,Line:'line',Diamond:'d',Pentagon:5,Hexagon:6,Star:'s5',Burst:'s14',Ring:'ring',Arrow:[[-1,-.3],[.2,-.3],[.2,-.7],[1,0],[.2,.7],[.2,.3],[-1,.3]],Shield:[[-.8,-1],[.8,-1],[.8,.2],[0,1],[-.8,.2]],Lightning:[[.1,-1],[-.6,.15],[-.05,.15],[-.2,1],[.6,-.2],[.05,-.2]]};
-function shape(c,n){const d=SHAPES2[n];c.beginPath();if(d===0||d==='ring')c.arc(0,0,100,0,7);else if(d==='line')c.rect(-200,-6,400,12);else if(d===4)c.rect(-140,-90,280,180);else{let p=Array.isArray(d)?d.map(q=>[q[0]*110,q[1]*110]):[];const star=d[0]==='s',k=d==='d'?4:star?d.slice(1)*2:d;if(!p.length)for(let i=0;i<k;i++){const a=i/k*6.283-1.571,r=star&&i%2?(k>10?75:45):110;p.push([Math.cos(a)*r,Math.sin(a)*r])}p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}if(d==='ring'){c.lineWidth=24;c.strokeStyle=c.fillStyle;c.stroke()}else c.fill()}
+const SHAPES2={Rectangle:4,Circle:0,Triangle:3,Line:'line',Diamond:'d',Pentagon:5,Hexagon:6,Star:'s5',Burst:'s14',Ring:'ring',Arrow:[[-1,-.3],[.2,-.3],[.2,-.7],[1,0],[.2,.7],[.2,.3],[-1,.3]],Shield:[[-.8,-1],[.8,-1],[.8,.2],[0,1],[-.8,.2]],'UK flag':'flag','EU flag':'flag',Lightning:[[.1,-1],[-.6,.15],[-.05,.15],[-.2,1],[.6,-.2],[.05,-.2]]};
+function shape(c,n){const d=SHAPES2[n];if(d==='flag'){c.scale(2.6,2.6);return drawFlag(c,n)}c.beginPath();if(d===0||d==='ring')c.arc(0,0,100,0,7);else if(d==='line')c.rect(-200,-6,400,12);else if(d===4)c.rect(-140,-90,280,180);else{let p=Array.isArray(d)?d.map(q=>[q[0]*110,q[1]*110]):[];const star=d[0]==='s',k=d==='d'?4:star?d.slice(1)*2:d;if(!p.length)for(let i=0;i<k;i++){const a=i/k*6.283-1.571,r=star&&i%2?(k>10?75:45):110;p.push([Math.cos(a)*r,Math.sin(a)*r])}p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}if(d==='ring'){c.lineWidth=24;c.strokeStyle=c.fillStyle;c.stroke()}else c.fill()}
 const cache={},pic=u=>{if(!cache[u]){cache[u]=new Image;cache[u].onload=()=>editors.forEach(e=>e.draw());cache[u].src=u}return cache[u]},editors=[];
 function editor(kind,W,H,host){
  const slide=(k,t,a,b)=>'<label>'+t+'<input type="range" data-k="'+k+'" min="'+a+'" max="'+b+'"></label>';
